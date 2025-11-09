@@ -1,0 +1,3106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LegalTech AI - Legal Automation Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background: #ffffff;
+            --foreground: #171717;
+            --muted-foreground: #6b7280;
+            --primary: #2563eb;
+            --primary-foreground: #ffffff;
+            --secondary: #f3f4f6;
+            --secondary-foreground: #111827;
+            --border: #e5e7eb;
+            --sidebar-background: #f8fafc;
+            --sidebar-foreground: #1e293b;
+            --sidebar-border: #e2e8f0;
+            --sidebar-primary: #2563eb;
+            --sidebar-primary-foreground: #ffffff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --info: #3b82f6;
+        }
+
+        .dark {
+            --background: #0f172a;
+            --foreground: #f1f5f9;
+            --muted-foreground: #94a3b8;
+            --primary: #3b82f6;
+            --primary-foreground: #ffffff;
+            --secondary: #1e293b;
+            --secondary-foreground: #f1f5f9;
+            --border: #334155;
+            --sidebar-background: #1e293b;
+            --sidebar-foreground: #e2e8f0;
+            --sidebar-border: #334155;
+            --sidebar-primary: #3b82f6;
+            --sidebar-primary-foreground: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Layout */
+        .app {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background-color: var(--sidebar-background);
+            border-right: 1px solid var(--sidebar-border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 40;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--sidebar-border);
+            height: 4rem;
+        }
+
+        .sidebar-logo {
+            width: 2rem;
+            height: 2rem;
+            background-color: var(--sidebar-primary);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--sidebar-primary-foreground);
+        }
+
+        .sidebar-user {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--sidebar-border);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+        }
+
+        .nav-button {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: none;
+            background: transparent;
+            color: var(--sidebar-foreground);
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-button:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-button.active {
+            background-color: var(--secondary);
+            color: var(--secondary-foreground);
+        }
+
+        .sidebar-footer {
+            padding: 1rem;
+            border-top: 1px solid var(--sidebar-border);
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 1.5rem;
+        }
+
+        .header {
+            margin-bottom: 1.5rem;
+        }
+
+        .header h2 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: var(--muted-foreground);
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-cols-1 {
+            grid-template-columns: 1fr;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        @media (min-width: 768px) {
+            .md\:grid-cols-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .md\:grid-cols-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .lg\:grid-cols-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .lg\:grid-cols-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: var(--secondary-foreground);
+            border-color: var(--border);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--foreground);
+            border-color: var(--border);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--secondary);
+        }
+
+        .btn-ghost {
+            background-color: transparent;
+            color: var(--foreground);
+            border-color: transparent;
+        }
+
+        .btn-ghost:hover {
+            background-color: var(--secondary);
+        }
+
+        .btn-destructive {
+            background-color: var(--error);
+            color: white;
+            border-color: var(--error);
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .btn-lg {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+        }
+
+        /* Inputs */
+        .input {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            background-color: var(--background);
+            color: var(--foreground);
+            font-size: 0.875rem;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .textarea {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            background-color: var(--background);
+            color: var(--foreground);
+            font-size: 0.875rem;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--foreground);
+        }
+
+        /* Select */
+        .select {
+            position: relative;
+            width: 100%;
+        }
+
+        .select-trigger {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            background-color: var(--background);
+            color: var(--foreground);
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .select-content {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background-color: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            z-index: 50;
+            display: none;
+        }
+
+        .select-content.show {
+            display: block;
+        }
+
+        .select-item {
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        .select-item:hover {
+            background-color: var(--secondary);
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-default {
+            background-color: var(--primary);
+            color: var(--primary-foreground);
+        }
+
+        .badge-secondary {
+            background-color: var(--secondary);
+            color: var(--secondary-foreground);
+        }
+
+        .badge-outline {
+            background-color: transparent;
+            color: var(--foreground);
+            border: 1px solid var(--border);
+        }
+
+        .badge-destructive {
+            background-color: var(--error);
+            color: white;
+        }
+
+        /* Avatar */
+        .avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 9999px;
+            background-color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 1rem;
+            border-radius: 0.375rem;
+            border: 1px solid;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .alert-info {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.3);
+            color: var(--info);
+        }
+
+        .alert-success {
+            background-color: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.3);
+            color: var(--success);
+        }
+
+        .alert-warning {
+            background-color: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.3);
+            color: var(--warning);
+        }
+
+        .alert-error {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: var(--error);
+        }
+
+        /* Progress */
+        .progress {
+            width: 100%;
+            height: 0.5rem;
+            background-color: var(--secondary);
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary);
+            transition: width 0.3s;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tabs-list {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tabs-trigger {
+            padding: 0.75rem 1rem;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--muted-foreground);
+            border-bottom: 2px solid transparent;
+        }
+
+        .tabs-trigger.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tabs-content {
+            padding: 1rem 0;
+        }
+
+        /* Scroll Area */
+        .scroll-area {
+            overflow: auto;
+        }
+
+        /* Separator */
+        .separator {
+            height: 1px;
+            background-color: var(--border);
+            margin: 1rem 0;
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            padding: 0.75rem 1rem;
+            border-radius: 0.375rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .toast-error {
+            background-color: var(--error);
+            color: white;
+        }
+
+        .toast-info {
+            background-color: var(--info);
+            color: white;
+        }
+
+        .toast-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal {
+            background-color: var(--background);
+            border-radius: 0.5rem;
+            max-width: 28rem;
+            width: 100%;
+            margin: 1rem;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 50;
+            display: none;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            min-height: 100vh;
+            background-color: var(--background);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .welcome-content {
+            max-width: 64rem;
+            text-align: center;
+        }
+
+        /* Utility Classes */
+        .space-y-4 > * + * {
+            margin-top: 1rem;
+        }
+
+        .space-y-6 > * + * {
+            margin-top: 1.5rem;
+        }
+
+        .gap-2 {
+            gap: 0.5rem;
+        }
+
+        .gap-3 {
+            gap: 0.75rem;
+        }
+
+        .gap-4 {
+            gap: 1rem;
+        }
+
+        .gap-6 {
+            gap: 1.5rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .mb-6 {
+            margin-bottom: 1.5rem;
+        }
+
+        .mb-8 {
+            margin-bottom: 2rem;
+        }
+
+        .mt-1 {
+            margin-top: 0.25rem;
+        }
+
+        .mt-2 {
+            margin-top: 0.5rem;
+        }
+
+        .mt-4 {
+            margin-top: 1rem;
+        }
+
+        .ml-1 {
+            margin-left: 0.25rem;
+        }
+
+        .ml-2 {
+            margin-left: 0.5rem;
+        }
+
+        .mr-2 {
+            margin-right: 0.5rem;
+        }
+
+        .p-3 {
+            padding: 0.75rem;
+        }
+
+        .p-4 {
+            padding: 1rem;
+        }
+
+        .p-6 {
+            padding: 1.5rem;
+        }
+
+        .px-4 {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        .px-6 {
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+        }
+
+        .py-2 {
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+        }
+
+        .py-4 {
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+
+        .py-6 {
+            padding-top: 1.5rem;
+            padding-bottom: 1.5rem;
+        }
+
+        .py-8 {
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-sm {
+            font-size: 0.875rem;
+        }
+
+        .text-xs {
+            font-size: 0.75rem;
+        }
+
+        .text-lg {
+            font-size: 1.125rem;
+        }
+
+        .text-xl {
+            font-size: 1.25rem;
+        }
+
+        .text-2xl {
+            font-size: 1.5rem;
+        }
+
+        .text-3xl {
+            font-size: 1.875rem;
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .font-semibold {
+            font-weight: 600;
+        }
+
+        .font-bold {
+            font-weight: 700;
+        }
+
+        .truncate {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .flex {
+            display: flex;
+        }
+
+        .flex-1 {
+            flex: 1;
+        }
+
+        .items-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .justify-start {
+            justify-content: flex-start;
+        }
+
+        .justify-end {
+            justify-content: flex-end;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .w-full {
+            width: 100%;
+        }
+
+        .min-h-64 {
+            min-height: 16rem;
+        }
+
+        .h-96 {
+            height: 24rem;
+        }
+
+        .border {
+            border: 1px solid var(--border);
+        }
+
+        .border-b {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .border-t {
+            border-top: 1px solid var(--border);
+        }
+
+        .rounded-lg {
+            border-radius: 0.5rem;
+        }
+
+        .rounded-md {
+            border-radius: 0.375rem;
+        }
+
+        .bg-muted {
+            background-color: var(--secondary);
+        }
+
+        .bg-background {
+            background-color: var(--background);
+        }
+
+        .text-muted-foreground {
+            color: var(--muted-foreground);
+        }
+
+        .text-primary {
+            color: var(--primary);
+        }
+
+        .text-green-600 {
+            color: #10b981;
+        }
+
+        .text-yellow-600 {
+            color: #f59e0b;
+        }
+
+        .text-red-600 {
+            color: #ef4444;
+        }
+
+        .text-blue-600 {
+            color: #2563eb;
+        }
+
+        .bg-green-50 {
+            background-color: rgba(16, 185, 129, 0.1);
+        }
+
+        .bg-yellow-50 {
+            background-color: rgba(245, 158, 11, 0.1);
+        }
+
+        .bg-red-50 {
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        .border-green-200 {
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .border-yellow-200 {
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .border-red-200 {
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .grid-cols-2, .grid-cols-3, .md\:grid-cols-2, .md\:grid-cols-3, .lg\:grid-cols-2, .lg\:grid-cols-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Welcome Screen (shown when not authenticated) -->
+        <div id="welcome-screen" class="welcome-screen">
+            <div class="welcome-content">
+                <!-- Header -->
+                <div class="text-center mb-12">
+                    <div class="flex items-center justify-center gap-3 mb-6">
+                        <div class="w-12 h-12 bg-primary rounded-lg flex items-center justify-center">
+                            <i class="fas fa-shield-alt text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-3xl font-bold text-foreground">LegalTech AI</h1>
+                            <p class="text-muted-foreground">Legal Automation Platform</p>
+                        </div>
+                    </div>
+                    <p class="text-xl text-muted-foreground max-w-2xl mx-auto">
+                        Comprehensive legal automation for attorneys and startup founders. Generate contracts, 
+                        analyze documents, and manage your legal workflow with AI-powered tools.
+                    </p>
+                </div>
+
+                <!-- Feature highlights -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">For Attorneys</h3>
+                            <p class="text-muted-foreground">Complete practice management suite</p>
+                        </div>
+                        <div class="card-content">
+                            <ul class="space-y-2 text-sm">
+                                <li>• Client and case management</li>
+                                <li>• Court calendar and deadlines</li>
+                                <li>• Time tracking and billing</li>
+                                <li>• Document analysis and generation</li>
+                                <li>• Legal research assistant</li>
+                                <li>• Compliance monitoring</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">For Startup Founders</h3>
+                            <p class="text-muted-foreground">Essential legal tools for growing startups</p>
+                        </div>
+                        <div class="card-content">
+                            <ul class="space-y-2 text-sm">
+                                <li>• NDA clause generator</li>
+                                <li>• Terms of Service risk analyzer</li>
+                                <li>• Contract templates</li>
+                                <li>• Legal document review</li>
+                                <li>• Compliance checking</li>
+                                <li>• Legal research assistance</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CTA -->
+                <div class="text-center">
+                    <button id="get-started-btn" class="btn btn-primary btn-lg gap-2">
+                        <i class="fas fa-user"></i>
+                        Get Started
+                    </button>
+                    <p class="text-sm text-muted-foreground mt-2">
+                        Free to start • No credit card required
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App (shown when authenticated) -->
+        <div id="main-app" class="app hidden">
+            <!-- Mobile menu button -->
+            <div class="mobile-menu-btn">
+                <button id="mobile-menu-toggle" class="btn btn-outline btn-sm">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+
+            <!-- Sidebar -->
+            <div id="sidebar" class="sidebar">
+                <!-- Logo -->
+                <div class="sidebar-header">
+                    <div class="sidebar-logo">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-semibold text-sidebar-foreground">LegalTech AI</h1>
+                        <p class="text-xs text-sidebar-foreground/70">Legal Automation</p>
+                    </div>
+                </div>
+
+                <!-- User Info -->
+                <div class="sidebar-user">
+                    <div class="avatar">
+                        <span id="user-avatar">A</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p id="user-name" class="font-medium text-sidebar-foreground truncate">User</p>
+                        <p id="user-role" class="text-sm text-sidebar-foreground/70">Attorney</p>
+                    </div>
+                    <button id="sign-out-btn" class="btn btn-ghost btn-sm">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+
+                <!-- Navigation Menu -->
+                <div class="sidebar-nav scroll-area">
+                    <div class="space-y-6">
+                        <!-- Attorney Practice Section -->
+                        <div class="nav-section">
+                            <h3 class="nav-section-title">Attorney Practice</h3>
+                            <div class="space-y-1">
+                                <button class="nav-button active" data-tab="dashboard">
+                                    <i class="fas fa-tachometer-alt"></i>
+                                    Dashboard
+                                </button>
+                                <button class="nav-button" data-tab="clients">
+                                    <i class="fas fa-users"></i>
+                                    Client Management
+                                </button>
+                                <button class="nav-button" data-tab="calendar">
+                                    <i class="fas fa-calendar"></i>
+                                    Court Calendar
+                                </button>
+                                <button class="nav-button" data-tab="billing">
+                                    <i class="fas fa-clock"></i>
+                                    Time & Billing
+                                </button>
+                                <button class="nav-button" data-tab="analyzer">
+                                    <i class="fas fa-file-search"></i>
+                                    Document Analyzer
+                                </button>
+                                <button class="nav-button" data-tab="generator">
+                                    <i class="fas fa-file-plus"></i>
+                                    Contract Generator
+                                </button>
+                                <button class="nav-button" data-tab="assistant">
+                                    <i class="fas fa-comments"></i>
+                                    Legal Assistant
+                                </button>
+                                <button class="nav-button" data-tab="compliance">
+                                    <i class="fas fa-shield-check"></i>
+                                    Compliance Checker
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Startup Founder Tools Section -->
+                        <div class="nav-section">
+                            <h3 class="nav-section-title">Startup Founder Tools</h3>
+                            <div class="space-y-1">
+                                <button class="nav-button" data-tab="clausecraft">
+                                    <i class="fas fa-edit"></i>
+                                    ClauseCraft
+                                </button>
+                                <button class="nav-button" data-tab="tosanalyzer">
+                                    <i class="fas fa-search"></i>
+                                    ToS Risk Analyzer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Footer -->
+                <div class="sidebar-footer">
+                    <p>Powered by AI Legal Solutions</p>
+                    <p class="mt-1">v2.1.0</p>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <main class="py-6">
+                    <div class="container">
+                        <!-- Dashboard -->
+                        <div id="dashboard-tab" class="tab-content">
+                            <div class="header">
+                                <h2>Dashboard</h2>
+                                <p class="text-muted-foreground">Welcome back! Here's an overview of your legal practice.</p>
+                            </div>
+
+                            <!-- Stats Cards -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                                <div class="card">
+                                    <div class="card-content p-6">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <p class="text-sm font-medium text-muted-foreground">Active Cases</p>
+                                                <p class="text-2xl font-bold" id="active-cases-count">0</p>
+                                            </div>
+                                            <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                                                <i class="fas fa-file-search text-primary text-xl"></i>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4">
+                                            <div class="flex items-center text-sm text-muted-foreground">
+                                                <span class="text-green-600">+3</span>
+                                                <span class="ml-1">from last month</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-content p-6">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <p class="text-sm font-medium text-muted-foreground">Upcoming Deadlines</p>
+                                                <p class="text-2xl font-bold" id="upcoming-deadlines-count">0</p>
+                                            </div>
+                                            <div class="w-12 h-12 bg-yellow-500/10 rounded-lg flex items-center justify-center">
+                                                <i class="fas fa-calendar text-yellow-600 text-xl"></i>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4">
+                                            <div class="flex items-center text-sm text-muted-foreground">
+                                                <span class="text-red-600">Urgent: 2</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-content p-6">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <p class="text-sm font-medium text-muted-foreground">Monthly Revenue</p>
+                                                <p class="text-2xl font-bold" id="monthly-revenue">$0</p>
+                                            </div>
+                                            <div class="w-12 h-12 bg-green-500/10 rounded-lg flex items-center justify-center">
+                                                <i class="fas fa-dollar-sign text-green-600 text-xl"></i>
+                                            </div>
+                                        </div>
+                                        <div class="mt-4">
+                                            <div class="flex items-center text-sm text-muted-foreground">
+                                                <span class="text-green-600">+12%</span>
+                                                <span class="ml-1">from last month</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Recent Activity -->
+                            <div class="card mb-8">
+                                <div class="card-header">
+                                    <h3 class="card-title">Recent Activity</h3>
+                                </div>
+                                <div class="card-content">
+                                    <div class="space-y-4" id="recent-activity-list">
+                                        <!-- Activity items will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Actions & Upcoming Events -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Quick Actions</h3>
+                                    </div>
+                                    <div class="card-content">
+                                        <div class="space-y-3">
+                                            <button class="btn btn-outline w-full justify-start gap-3" data-tab="generator">
+                                                <i class="fas fa-file-plus"></i>
+                                                Create New Document
+                                            </button>
+                                            <button id="add-client-btn" class="btn btn-outline w-full justify-start gap-3">
+                                                <i class="fas fa-users"></i>
+                                                Add New Client
+                                            </button>
+                                            <button class="btn btn-outline w-full justify-start gap-3" data-tab="billing">
+                                                <i class="fas fa-clock"></i>
+                                                Start Time Tracking
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h3 class="card-title">Upcoming Events</h3>
+                                    </div>
+                                    <div class="card-content" id="upcoming-events-list">
+                                        <!-- Events will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Other tabs will be implemented similarly -->
+                        <!-- Client Management -->
+                        <div id="clients-tab" class="tab-content hidden">
+                            <div class="header">
+                                <h2>Client Management</h2>
+                                <p class="text-muted-foreground">Manage your clients and their cases.</p>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="flex justify-between items-center">
+                                        <h3 class="card-title">Client List</h3>
+                                        <button id="add-client-modal-btn" class="btn btn-primary">
+                                            <i class="fas fa-plus mr-2"></i>
+                                            Add New Client
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-content">
+                                    <div class="space-y-4" id="clients-list">
+                                        <!-- Clients will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Document Analyzer -->
+                        <div id="analyzer-tab" class="tab-content hidden">
+                            <div class="header">
+                                <h2>Document Analyzer</h2>
+                                <p class="text-muted-foreground">Upload legal documents for AI-powered analysis and review.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Upload Document</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div id="upload-area" class="border-2 border-dashed border-border rounded-lg p-8 text-center">
+                                                <i class="fas fa-upload text-muted-foreground text-3xl mx-auto mb-4"></i>
+                                                <p class="text-muted-foreground mb-2">Drag and drop your document here</p>
+                                                <p class="text-sm text-muted-foreground mb-4">or</p>
+                                                <button id="browse-files-btn" class="btn btn-primary">
+                                                    Browse Files
+                                                </button>
+                                                <input type="file" id="file-input" class="hidden" accept=".pdf,.doc,.docx,.txt">
+                                                <p class="text-xs text-muted-foreground mt-2">Supports PDF, DOC, DOCX, TXT (Max 10MB)</p>
+                                            </div>
+                                            <div id="uploaded-file-info" class="hidden">
+                                                <div class="flex items-center justify-between p-4 bg-muted rounded-lg mb-4">
+                                                    <div class="flex items-center gap-3">
+                                                        <i class="fas fa-file-search text-primary text-xl"></i>
+                                                        <div>
+                                                            <p id="uploaded-file-name" class="font-medium"></p>
+                                                            <p class="text-sm text-muted-foreground">Uploaded successfully</p>
+                                                        </div>
+                                                    </div>
+                                                    <button id="remove-file-btn" class="btn btn-ghost btn-sm">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+
+                                                <div class="space-y-4">
+                                                    <div>
+                                                        <label class="label">Analysis Type</label>
+                                                        <div class="select">
+                                                            <div class="select-trigger">
+                                                                <span>Select analysis type</span>
+                                                                <i class="fas fa-chevron-down"></i>
+                                                            </div>
+                                                            <div class="select-content">
+                                                                <div class="select-item" data-value="contract-review">Contract Review</div>
+                                                                <div class="select-item" data-value="risk-assessment">Risk Assessment</div>
+                                                                <div class="select-item" data-value="compliance-check">Compliance Check</div>
+                                                                <div class="select-item" data-value="clause-analysis">Clause Analysis</div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <button id="analyze-document-btn" class="btn btn-primary w-full">
+                                                        Analyze Document
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Analysis Results</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div id="analysis-placeholder" class="text-center py-8 text-muted-foreground">
+                                                <i class="fas fa-file-search text-3xl mx-auto mb-4"></i>
+                                                <p>Upload a document to see analysis results</p>
+                                            </div>
+                                            <div id="analysis-results" class="hidden space-y-4">
+                                                <!-- Results will be populated by JavaScript -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contract Generator -->
+                        <div id="generator-tab" class="tab-content hidden">
+                            <div class="header">
+                                <h2>Contract Generator</h2>
+                                <p class="text-muted-foreground">Create professional legal documents with AI assistance.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Create New Document</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div class="space-y-4">
+                                                <div>
+                                                    <label class="label">Document Type</label>
+                                                    <div class="select">
+                                                        <div class="select-trigger" id="document-type-trigger">
+                                                            <span>Select a document type</span>
+                                                            <i class="fas fa-chevron-down"></i>
+                                                        </div>
+                                                        <div class="select-content">
+                                                            <div class="select-item" data-value="nda">Non-Disclosure Agreement (NDA)</div>
+                                                            <div class="select-item" data-value="employment">Employment Agreement</div>
+                                                            <div class="select-item" data-value="service">Service Agreement</div>
+                                                            <div class="select-item" data-value="partnership">Partnership Agreement</div>
+                                                            <div class="select-item" data-value="lease">Lease Agreement</div>
+                                                            <div class="select-item" data-value="loan">Loan Agreement</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div id="contract-form" class="hidden space-y-4">
+                                                    <div>
+                                                        <label class="label">Parties Involved</label>
+                                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                                                            <input type="text" class="input" id="first-party" placeholder="First Party Name">
+                                                            <input type="text" class="input" id="second-party" placeholder="Second Party Name">
+                                                        </div>
+                                                    </div>
+
+                                                    <div>
+                                                        <label class="label" for="effective-date">Effective Date</label>
+                                                        <input type="date" class="input" id="effective-date">
+                                                    </div>
+
+                                                    <div>
+                                                        <label class="label" for="contract-notes">Additional Notes</label>
+                                                        <textarea class="textarea" id="contract-notes" placeholder="Any specific requirements or clauses..."></textarea>
+                                                    </div>
+
+                                                    <div class="flex gap-3">
+                                                        <button id="generate-contract-btn" class="btn btn-primary">
+                                                            <i class="fas fa-file-plus mr-2"></i>
+                                                            Generate Document
+                                                        </button>
+                                                        <button class="btn btn-outline">
+                                                            Save as Template
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="generated-contract-container" class="card mt-6 hidden">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Generated Contract</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div class="bg-muted p-4 rounded-lg">
+                                                <pre id="generated-contract" class="whitespace-pre-wrap text-sm"></pre>
+                                            </div>
+                                            <div class="flex gap-2 mt-4">
+                                                <button class="btn btn-primary btn-sm">
+                                                    <i class="fas fa-download mr-2"></i>
+                                                    Download PDF
+                                                </button>
+                                                <button class="btn btn-outline btn-sm">
+                                                    <i class="fas fa-save mr-2"></i>
+                                                    Save Draft
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Document Templates</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div class="space-y-4" id="document-templates">
+                                                <!-- Templates will be populated by JavaScript -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Legal Assistant -->
+                        <div id="assistant-tab" class="tab-content hidden">
+                            <div class="header">
+                                <h2>Legal Assistant</h2>
+                                <p class="text-muted-foreground">Ask questions and get AI-powered legal guidance.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Chat with Legal Assistant</h3>
+                                            <p class="text-muted-foreground">Ask about legal concepts, document requirements, or case law.</p>
+                                        </div>
+                                        <div class="card-content">
+                                            <div class="space-y-4">
+                                                <div id="chat-container" class="h-96 border rounded-lg p-4 bg-muted/50 overflow-y-auto">
+                                                    <div class="space-y-4" id="chat-messages">
+                                                        <!-- Messages will be populated by JavaScript -->
+                                                    </div>
+                                                </div>
+
+                                                <div class="flex gap-3">
+                                                    <input type="text" class="input" id="chat-input" placeholder="Type your legal question...">
+                                                    <button id="send-message-btn" class="btn btn-primary">
+                                                        <i class="fas fa-paper-plane"></i>
+                                                    </button>
+                                                </div>
+
+                                                <div>
+                                                    <p class="text-sm text-muted-foreground mb-2">Quick questions:</p>
+                                                    <div class="flex flex-wrap gap-2">
+                                                        <button class="btn btn-outline btn-sm quick-question">
+                                                            What should I include in an NDA?
+                                                        </button>
+                                                        <button class="btn btn-outline btn-sm quick-question">
+                                                            How to handle a breach of contract?
+                                                        </button>
+                                                        <button class="btn btn-outline btn-sm quick-question">
+                                                            What are the key clauses in an employment agreement?
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Legal Resources</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div class="space-y-4" id="legal-resources">
+                                                <!-- Resources will be populated by JavaScript -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ClauseCraft -->
+                        <div id="clausecraft-tab" class="tab-content hidden">
+                            <div class="header">
+                                <h2>ClauseCraft</h2>
+                                <p class="text-muted-foreground">Generate and customize legal clauses for your contracts.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Create Custom Clause</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div class="space-y-4">
+                                                <div>
+                                                    <label class="label">Clause Type</label>
+                                                    <div class="select">
+                                                        <div class="select-trigger" id="clause-type-trigger">
+                                                            <span>Select a clause type</span>
+                                                            <i class="fas fa-chevron-down"></i>
+                                                        </div>
+                                                        <div class="select-content">
+                                                            <div class="select-item" data-value="confidentiality">Confidentiality</div>
+                                                            <div class="select-item" data-value="indemnification">Indemnification</div>
+                                                            <div class="select-item" data-value="limitation-liability">Limitation of Liability</div>
+                                                            <div class="select-item" data-value="termination">Termination</div>
+                                                            <div class="select-item" data-value="governing-law">Governing Law</div>
+                                                            <div class="select-item" data-value="dispute-resolution">Dispute Resolution</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div id="clause-form" class="hidden space-y-4">
+                                                    <div>
+                                                        <label class="label">Clause Parameters</label>
+                                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                                                            <div>
+                                                                <label class="text-xs text-muted-foreground">Jurisdiction</label>
+                                                                <input type="text" class="input" id="clause-jurisdiction" placeholder="e.g., California">
+                                                            </div>
+                                                            <div>
+                                                                <label class="text-xs text-muted-foreground">Term (months)</label>
+                                                                <input type="number" class="input" id="clause-term" placeholder="12">
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div>
+                                                        <label class="label" for="clause-requirements">Custom Requirements</label>
+                                                        <textarea class="textarea" id="clause-requirements" placeholder="Any specific requirements for this clause..."></textarea>
+                                                    </div>
+
+                                                    <div class="flex gap-3">
+                                                        <button id="generate-clause-btn" class="btn btn-primary">
+                                                            <i class="fas fa-edit mr-2"></i>
+                                                            Generate Clause
+                                                        </button>
+                                                        <button class="btn btn-outline">
+                                                            Save Clause
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Generated Clause</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div id="clause-placeholder" class="bg-muted p-4 rounded-lg min-h-64 text-center text-muted-foreground flex items-center justify-center">
+                                                <p>Select a clause type and generate to see the result here.</p>
+                                            </div>
+                                            <div id="generated-clause-container" class="hidden">
+                                                <div class="bg-muted p-4 rounded-lg min-h-64">
+                                                    <pre id="generated-clause" class="whitespace-pre-wrap text-sm"></pre>
+                                                </div>
+                                                <div class="mt-4 flex gap-2">
+                                                    <button class="btn btn-outline btn-sm flex-1">
+                                                        Copy to Clipboard
+                                                    </button>
+                                                    <button class="btn btn-outline btn-sm flex-1">
+                                                        Insert into Document
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ToS Risk Analyzer -->
+                        <div id="tosanalyzer-tab" class="tab-content hidden">
+                            <div class="header">
+                                <h2>Terms of Service Risk Analyzer</h2>
+                                <p class="text-muted-foreground">Analyze Terms of Service agreements for potential risks.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Analyze Terms of Service</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div class="space-y-4">
+                                                <div>
+                                                    <label class="label" for="tos-url">Website URL</label>
+                                                    <div class="flex gap-3">
+                                                        <input type="url" class="input" id="tos-url" placeholder="https://example.com/terms">
+                                                        <button id="fetch-tos-btn" class="btn btn-outline">
+                                                            Fetch ToS
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <label class="label" for="tos-text">Or paste ToS text</label>
+                                                    <textarea class="textarea" id="tos-text" rows="8" placeholder="Paste the Terms of Service text here..."></textarea>
+                                                </div>
+
+                                                <button id="analyze-tos-btn" class="btn btn-primary w-full">
+                                                    Analyze for Risks
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Risk Analysis</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div id="risk-analysis-placeholder" class="text-center py-8 text-muted-foreground">
+                                                <i class="fas fa-search text-3xl mx-auto mb-4"></i>
+                                                <p>Enter a URL or paste ToS text to analyze risks</p>
+                                            </div>
+                                            <div id="risk-analysis-results" class="hidden space-y-4">
+                                                <!-- Results will be populated by JavaScript -->
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Common Risk Factors</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div class="space-y-3" id="risk-factors">
+                                                <!-- Factors will be populated by JavaScript -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Calendar -->
+                        <div id="calendar-tab" class="tab-content hidden">
+                            <div class="header">
+                                <h2>Court Calendar</h2>
+                                <p class="text-muted-foreground">Manage your court dates and deadlines.</p>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="flex justify-between items-center">
+                                        <h3 class="card-title">Upcoming Events</h3>
+                                        <button class="btn btn-primary">
+                                            <i class="fas fa-plus mr-2"></i>
+                                            Add Event
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-content">
+                                    <div class="space-y-4" id="calendar-events">
+                                        <!-- Events will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Time & Billing -->
+                        <div id="billing-tab" class="tab-content hidden">
+                            <div class="header">
+                                <h2>Time & Billing</h2>
+                                <p class="text-muted-foreground">Track your time and manage client billing.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Time Tracking</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div class="space-y-6">
+                                                <div class="flex items-center justify-between">
+                                                    <div>
+                                                        <p id="timer-display" class="text-2xl font-bold">00:00:00</p>
+                                                        <p class="text-sm text-muted-foreground">Current session</p>
+                                                    </div>
+                                                    <div class="flex gap-2">
+                                                        <button id="start-timer-btn" class="btn btn-primary">
+                                                            Start
+                                                        </button>
+                                                        <button id="pause-timer-btn" class="btn btn-secondary hidden">
+                                                            Pause
+                                                        </button>
+                                                        <button id="stop-timer-btn" class="btn btn-destructive">
+                                                            Stop
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <label class="label">Client</label>
+                                                    <div class="select">
+                                                        <div class="select-trigger">
+                                                            <span>Select a client</span>
+                                                            <i class="fas fa-chevron-down"></i>
+                                                        </div>
+                                                        <div class="select-content">
+                                                            <!-- Clients will be populated by JavaScript -->
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <label class="label" for="task-description">Task Description</label>
+                                                    <input type="text" class="input" id="task-description" placeholder="Describe the task...">
+                                                </div>
+
+                                                <div class="grid grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label class="label" for="hourly-rate">Hourly Rate ($)</label>
+                                                        <input type="number" class="input" id="hourly-rate" value="250">
+                                                    </div>
+                                                    <div>
+                                                        <label class="label">Estimated Value</label>
+                                                        <p id="estimated-value" class="text-lg font-semibold">$0.00</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Recent Time Entries</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div class="space-y-4" id="time-entries">
+                                                <!-- Entries will be populated by JavaScript -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Compliance Checker -->
+                        <div id="compliance-tab" class="tab-content hidden">
+                            <div class="header">
+                                <h2>Compliance Checker</h2>
+                                <p class="text-muted-foreground">Ensure your documents comply with relevant regulations.</p>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div class="lg:col-span-2">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Compliance Check</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div class="space-y-4">
+                                                <div>
+                                                    <label class="label">Document Type</label>
+                                                    <div class="select">
+                                                        <div class="select-trigger" id="compliance-document-type-trigger">
+                                                            <span>Select a document type</span>
+                                                            <i class="fas fa-chevron-down"></i>
+                                                        </div>
+                                                        <div class="select-content">
+                                                            <div class="select-item" data-value="privacy-policy">Privacy Policy</div>
+                                                            <div class="select-item" data-value="terms-of-service">Terms of Service</div>
+                                                            <div class="select-item" data-value="employment-contract">Employment Contract</div>
+                                                            <div class="select-item" data-value="data-processing-agreement">Data Processing Agreement</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <label class="label">Jurisdiction</label>
+                                                    <div class="select">
+                                                        <div class="select-trigger" id="compliance-jurisdiction-trigger">
+                                                            <span>Select jurisdiction</span>
+                                                            <i class="fas fa-chevron-down"></i>
+                                                        </div>
+                                                        <div class="select-content">
+                                                            <div class="select-item" data-value="california">California, USA</div>
+                                                            <div class="select-item" data-value="new-york">New York, USA</div>
+                                                            <div class="select-item" data-value="eu">European Union</div>
+                                                            <div class="select-item" data-value="uk">United Kingdom</div>
+                                                            <div class="select-item" data-value="canada">Canada</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <label class="label" for="compliance-text">Document Text</label>
+                                                    <textarea class="textarea" id="compliance-text" rows="6" placeholder="Paste your document text here..."></textarea>
+                                                </div>
+
+                                                <button id="check-compliance-btn" class="btn btn-primary w-full">
+                                                    Check Compliance
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Compliance Results</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div id="compliance-placeholder" class="text-center py-8 text-muted-foreground">
+                                                <i class="fas fa-shield-check text-3xl mx-auto mb-4"></i>
+                                                <p>Run a compliance check to see results</p>
+                                            </div>
+                                            <div id="compliance-results" class="hidden space-y-4">
+                                                <!-- Results will be populated by JavaScript -->
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h3 class="card-title">Common Regulations</h3>
+                                        </div>
+                                        <div class="card-content">
+                                            <div class="space-y-3" id="common-regulations">
+                                                <!-- Regulations will be populated by JavaScript -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- Auth Modal -->
+        <div id="auth-modal" class="modal-overlay hidden">
+            <div class="modal">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="flex items-center justify-between">
+                            <h3 class="card-title">Welcome to LegalTech AI</h3>
+                            <button id="close-auth-modal" class="btn btn-ghost btn-sm">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="label" for="auth-email">Email</label>
+                                <input type="email" class="input" id="auth-email" placeholder="Enter your email">
+                            </div>
+                            <div>
+                                <label class="label" for="auth-password">Password</label>
+                                <input type="password" class="input" id="auth-password" placeholder="Enter your password">
+                            </div>
+                            <div>
+                                <label class="label" for="auth-role">Role</label>
+                                <div class="select">
+                                    <div class="select-trigger" id="auth-role-trigger">
+                                        <span>Attorney</span>
+                                        <i class="fas fa-chevron-down"></i>
+                                    </div>
+                                    <div class="select-content">
+                                        <div class="select-item" data-value="attorney">Attorney</div>
+                                        <div class="select-item" data-value="founder">Startup Founder</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex gap-3">
+                                <button id="sign-in-btn" class="btn btn-primary flex-1">
+                                    Sign In
+                                </button>
+                                <button id="sign-up-btn" class="btn btn-outline flex-1">
+                                    Sign Up
+                                </button>
+                            </div>
+                            <p class="text-xs text-muted-foreground text-center">
+                                By continuing, you agree to our Terms of Service and Privacy Policy
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Client Modal -->
+        <div id="client-modal" class="modal-overlay hidden">
+            <div class="modal">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="flex items-center justify-between">
+                            <h3 class="card-title">Add New Client</h3>
+                            <button id="close-client-modal" class="btn btn-ghost btn-sm">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="label" for="client-name">Client Name</label>
+                                <input type="text" class="input" id="client-name" placeholder="Enter client name">
+                            </div>
+                            <div>
+                                <label class="label" for="client-email">Email</label>
+                                <input type="email" class="input" id="client-email" placeholder="Enter client email">
+                            </div>
+                            <div>
+                                <label class="label" for="client-phone">Phone</label>
+                                <input type="tel" class="input" id="client-phone" placeholder="Enter client phone">
+                            </div>
+                            <div>
+                                <label class="label" for="client-type">Client Type</label>
+                                <div class="select">
+                                    <div class="select-trigger" id="client-type-trigger">
+                                        <span>Individual</span>
+                                        <i class="fas fa-chevron-down"></i>
+                                    </div>
+                                    <div class="select-content">
+                                        <div class="select-item" data-value="individual">Individual</div>
+                                        <div class="select-item" data-value="business">Business</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex gap-3">
+                                <button id="save-client-btn" class="btn btn-primary flex-1">
+                                    Save Client
+                                </button>
+                                <button id="cancel-client-btn" class="btn btn-outline flex-1">
+                                    Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <script>
+        // App State
+        const state = {
+            isAuthenticated: false,
+            currentUser: null,
+            activeTab: 'dashboard',
+            sidebarOpen: false,
+            
+            // Data
+            clients: [
+                { id: 1, name: 'John Smith', email: 'john.smith@email.com', phone: '(555) 123-4567', type: 'individual', cases: 3, status: 'active' },
+                { id: 2, name: 'Tech Startup Inc.', email: 'legal@techstartup.com', phone: '(555) 987-6543', type: 'business', cases: 5, status: 'active' },
+                { id: 3, name: 'Sarah Johnson', email: 'sarah.j@email.com', phone: '(555) 456-7890', type: 'individual', cases: 1, status: 'pending' }
+            ],
+            
+            chatMessages: [
+                { id: 1, content: "Hello! I'm your AI Legal Assistant. How can I help you with your legal questions today?", isUser: false, timestamp: new Date() }
+            ],
+            
+            timeEntries: [],
+            
+            calendarEvents: [
+                { id: 1, title: 'Court Hearing - Smith vs. Johnson', description: 'District Court, Room 305', date: new Date(2024, 4, 15, 10, 0), type: 'hearing', priority: 'high' },
+                { id: 2, title: 'Document Filing Deadline', description: 'Response to Motion to Dismiss', date: new Date(2024, 4, 20, 17, 0), type: 'deadline', priority: 'high' },
+                { id: 3, title: 'Client Meeting - Tech Startup Inc.', description: 'Contract Review', date: new Date(2024, 4, 22, 14, 0), type: 'meeting', priority: 'medium' }
+            ],
+            
+            // Timer
+            timerRunning: false,
+            timerSeconds: 0,
+            currentTask: '',
+            hourlyRate: 250,
+            
+            // Document states
+            uploadedFile: null,
+            analysisResults: null,
+            generatedContract: '',
+            generatedClause: '',
+            riskAnalysis: null,
+            complianceResults: null
+        };
+
+        // Utility Functions
+        function formatTime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD'
+            }).format(amount);
+        }
+
+        function calculateEstimatedValue() {
+            const hours = state.timerSeconds / 3600;
+            return hours * state.hourlyRate;
+        }
+
+        // Toast System
+        function showToast(message, type = 'info') {
+            const toastContainer = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'error') icon = 'exclamation-circle';
+            if (type === 'warning') icon = 'exclamation-triangle';
+            
+            toast.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <span>${message}</span>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Authentication
+        function handleAuth(type) {
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+            const role = document.querySelector('#auth-role-trigger span').textContent;
+            
+            if (!email || !password) {
+                showToast('Please enter email and password', 'error');
+                return;
+            }
+            
+            state.currentUser = {
+                name: email.split('@')[0],
+                email: email,
+                role: role.toLowerCase()
+            };
+            
+            state.isAuthenticated = true;
+            document.getElementById('auth-modal').classList.add('hidden');
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            
+            // Update user info in sidebar
+            document.getElementById('user-name').textContent = state.currentUser.name;
+            document.getElementById('user-role').textContent = state.currentUser.role === 'attorney' ? 'Attorney' : 'Startup Founder';
+            document.getElementById('user-avatar').textContent = state.currentUser.name.charAt(0).toUpperCase();
+            
+            showToast(`Welcome ${type === 'signin' ? 'back' : ''}!`, 'success');
+            updateDashboardStats();
+            renderClients();
+            renderCalendarEvents();
+        }
+
+        function handleSignOut() {
+            state.currentUser = null;
+            state.isAuthenticated = false;
+            state.activeTab = 'dashboard';
+            
+            document.getElementById('welcome-screen').classList.remove('hidden');
+            document.getElementById('main-app').classList.add('hidden');
+            
+            showToast('Signed out successfully', 'info');
+        }
+
+        // Client Management
+        function handleAddClient() {
+            const name = document.getElementById('client-name').value;
+            const email = document.getElementById('client-email').value;
+            const phone = document.getElementById('client-phone').value;
+            const type = document.querySelector('#client-type-trigger span').textContent.toLowerCase();
+            
+            if (!name || !email) {
+                showToast('Please enter client name and email', 'error');
+                return;
+            }
+            
+            const newClient = {
+                id: state.clients.length + 1,
+                name: name,
+                email: email,
+                phone: phone,
+                type: type,
+                cases: 0,
+                status: 'active'
+            };
+            
+            state.clients.push(newClient);
+            document.getElementById('client-modal').classList.add('hidden');
+            
+            // Reset form
+            document.getElementById('client-name').value = '';
+            document.getElementById('client-email').value = '';
+            document.getElementById('client-phone').value = '';
+            
+            showToast(`Client ${newClient.name} added successfully!`, 'success');
+            renderClients();
+            updateDashboardStats();
+        }
+
+        function renderClients() {
+            const clientsList = document.getElementById('clients-list');
+            clientsList.innerHTML = '';
+            
+            state.clients.forEach(client => {
+                const clientElement = document.createElement('div');
+                clientElement.className = 'flex items-center justify-between p-4 border rounded-lg';
+                clientElement.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="avatar">
+                            <span>${client.name.charAt(0)}</span>
+                        </div>
+                        <div>
+                            <p class="font-medium">${client.name}</p>
+                            <p class="text-sm text-muted-foreground">${client.email}</p>
+                            <p class="text-sm text-muted-foreground">${client.phone}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="badge badge-outline">${client.cases} Cases</span>
+                        <span class="badge ${client.status === 'active' ? 'badge-default' : client.status === 'pending' ? 'badge-secondary' : 'badge-destructive'} ml-2">
+                            ${client.status}
+                        </span>
+                    </div>
+                `;
+                clientsList.appendChild(clientElement);
+            });
+        }
+
+        // Dashboard
+        function updateDashboardStats() {
+            const activeCases = state.clients.reduce((sum, client) => sum + client.cases, 0);
+            const upcomingDeadlines = state.calendarEvents.filter(event => 
+                event.type === 'deadline' && event.date > new Date()
+            ).length;
+            
+            const monthlyRevenue = state.timeEntries
+                .filter(entry => {
+                    const entryMonth = new Date(entry.date).getMonth();
+                    const currentMonth = new Date().getMonth();
+                    return entryMonth === currentMonth;
+                })
+                .reduce((sum, entry) => sum + (entry.duration * entry.rate), 0);
+            
+            document.getElementById('active-cases-count').textContent = activeCases;
+            document.getElementById('upcoming-deadlines-count').textContent = upcomingDeadlines;
+            document.getElementById('monthly-revenue').textContent = formatCurrency(monthlyRevenue);
+            
+            // Render recent activity
+            const activityList = document.getElementById('recent-activity-list');
+            activityList.innerHTML = '';
+            
+            const activities = [
+                { icon: 'file-plus', title: 'NDA Agreement Generated', subtitle: 'For: Tech Startup Inc.', time: '2 hours ago', color: 'text-blue-600' },
+                { icon: 'check', title: 'Contract Review Completed', subtitle: 'Employment Agreement', time: '1 day ago', color: 'text-green-600' },
+                { icon: 'exclamation-circle', title: 'Deadline Approaching', subtitle: 'Court filing due in 3 days', time: '2 days ago', color: 'text-yellow-600' }
+            ];
+            
+            activities.forEach(activity => {
+                const activityElement = document.createElement('div');
+                activityElement.className = 'flex items-center justify-between py-2';
+                activityElement.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
+                            <i class="fas fa-${activity.icon} ${activity.color}"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium">${activity.title}</p>
+                            <p class="text-sm text-muted-foreground">${activity.subtitle}</p>
+                        </div>
+                    </div>
+                    <span class="text-sm text-muted-foreground">${activity.time}</span>
+                `;
+                activityList.appendChild(activityElement);
+            });
+            
+            // Render upcoming events
+            const eventsList = document.getElementById('upcoming-events-list');
+            eventsList.innerHTML = '';
+            
+            state.calendarEvents.slice(0, 3).forEach(event => {
+                const eventElement = document.createElement('div');
+                eventElement.className = `p-3 rounded-md border ${
+                    event.priority === 'high' ? 'bg-red-50 border-red-200' :
+                    event.priority === 'medium' ? 'bg-yellow-50 border-yellow-200' :
+                    'bg-green-50 border-green-200'
+                }`;
+                eventElement.innerHTML = `
+                    <p class="font-medium">${event.title}</p>
+                    <p class="text-sm text-muted-foreground">
+                        ${event.date.toLocaleDateString()} at ${event.date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </p>
+                `;
+                eventsList.appendChild(eventElement);
+            });
+        }
+
+        function renderCalendarEvents() {
+            const eventsContainer = document.getElementById('calendar-events');
+            eventsContainer.innerHTML = '';
+            
+            state.calendarEvents.forEach(event => {
+                const eventElement = document.createElement('div');
+                eventElement.className = 'p-4 border rounded-lg';
+                eventElement.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="font-medium">${event.title}</p>
+                            <p class="text-sm text-muted-foreground">${event.description}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-medium">${event.date.toLocaleDateString()}</p>
+                            <p class="text-sm text-muted-foreground">
+                                ${event.date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            </p>
+                            <span class="badge ${
+                                event.priority === 'high' ? 'badge-destructive' :
+                                event.priority === 'medium' ? 'badge-secondary' :
+                                'badge-default'
+                            } mt-1">
+                                ${event.priority === 'high' ? 'Urgent' : 
+                                 event.priority === 'medium' ? 'Scheduled' : 
+                                 'Upcoming'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+                eventsContainer.appendChild(eventElement);
+            });
+        }
+
+        // Document Analyzer
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                state.uploadedFile = file;
+                document.getElementById('upload-area').classList.add('hidden');
+                document.getElementById('uploaded-file-info').classList.remove('hidden');
+                document.getElementById('uploaded-file-name').textContent = file.name;
+                showToast('Document uploaded successfully', 'success');
+            }
+        }
+
+        function handleAnalyzeDocument() {
+            if (!state.uploadedFile) {
+                showToast('Please upload a document first', 'error');
+                return;
+            }
+            
+            showToast('Analyzing document...', 'info');
+            
+            // Simulate analysis
+            setTimeout(() => {
+                state.analysisResults = {
+                    status: 'completed',
+                    riskLevel: 'low',
+                    findings: [
+                        'Standard contract language detected',
+                        'No unusual liability clauses found',
+                        'Termination clause follows common practices',
+                        'Recommendation: Review indemnification section'
+                    ],
+                    score: 85
+                };
+                
+                document.getElementById('analysis-placeholder').classList.add('hidden');
+                document.getElementById('analysis-results').classList.remove('hidden');
+                
+                const resultsContainer = document.getElementById('analysis-results');
+                resultsContainer.innerHTML = `
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                            <div class="font-medium mb-1">Analysis Complete - ${state.analysisResults.riskLevel} risk level detected</div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-medium mb-2">Key Findings</h4>
+                        <ul class="text-sm space-y-1">
+                            ${state.analysisResults.findings.map(finding => `<li>• ${finding}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span>Risk Score</span>
+                            <span>${state.analysisResults.score}/100</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: ${state.analysisResults.score}%"></div>
+                        </div>
+                    </div>
+                `;
+                
+                showToast('Document analysis completed', 'success');
+            }, 2000);
+        }
+
+        // Contract Generator
+        function handleGenerateContract() {
+            const type = document.querySelector('#document-type-trigger span').textContent.toLowerCase();
+            const firstParty = document.getElementById('first-party').value;
+            const secondParty = document.getElementById('second-party').value;
+            
+            if (!type || !firstParty || !secondParty) {
+                showToast('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            showToast('Generating contract...', 'info');
+            
+            setTimeout(() => {
+                const contract = generateContractText(type, firstParty, secondParty);
+                state.generatedContract = contract;
+                
+                document.getElementById('generated-contract-container').classList.remove('hidden');
+                document.getElementById('generated-contract').textContent = contract;
+                
+                showToast('Contract generated successfully!', 'success');
+            }, 2000);
+        }
+
+        function generateContractText(type, firstParty, secondParty) {
+            const date = document.getElementById('effective-date').value || new Date().toISOString().split('T')[0];
+            const notes = document.getElementById('contract-notes').value;
+            
+            switch (type) {
+                case 'nda':
+                    return `NON-DISCLOSURE AGREEMENT
+
+This Non-Disclosure Agreement ("Agreement") is entered into on ${date} by and between ${firstParty} ("Disclosing Party") and ${secondParty} ("Receiving Party").
+
+WHEREAS, the Disclosing Party has developed certain confidential and proprietary information that it desires to disclose to the Receiving Party for evaluation purposes;
+
+NOW, THEREFORE, in consideration of the mutual covenants contained herein, the parties agree as follows:
+
+1. CONFIDENTIAL INFORMATION
+The term "Confidential Information" shall mean any and all information disclosed by the Disclosing Party to the Receiving Party, whether orally, in writing, or in any other form.
+
+2. OBLIGATIONS OF RECEIVING PARTY
+The Receiving Party agrees to hold all Confidential Information in strict confidence and not to disclose such information to any third parties without the prior written consent of the Disclosing Party.
+
+3. TERM
+This Agreement shall remain in effect for a period of two (2) years from the date first written above.
+
+4. GOVERNING LAW
+This Agreement shall be governed by and construed in accordance with the laws of [Jurisdiction].
+
+IN WITNESS WHEREOF, the parties have executed this Agreement as of the date first written above.
+
+${firstParty}                    ${secondParty}
+_________________                    _________________
+Signature                            Signature`;
+                
+                case 'employment':
+                    return `EMPLOYMENT AGREEMENT
+
+This Employment Agreement ("Agreement") is entered into on ${date} by and between ${firstParty} ("Company") and ${secondParty} ("Employee").
+
+1. POSITION AND DUTIES
+The Employee agrees to serve as [Position Title] and to perform such duties as may be assigned by the Company.
+
+2. COMPENSATION
+The Company agrees to pay the Employee a salary of $[Amount] per year, payable in accordance with the Company's standard payroll practices.
+
+3. BENEFITS
+The Employee shall be entitled to participate in all benefit programs maintained by the Company for its employees.
+
+4. TERMINATION
+This Agreement may be terminated by either party upon thirty (30) days written notice.
+
+5. CONFIDENTIALITY
+The Employee agrees to maintain the confidentiality of all proprietary information of the Company.
+
+IN WITNESS WHEREOF, the parties have executed this Agreement as of the date first written above.
+
+${firstParty}                    ${secondParty}
+_________________                    _________________
+Company                              Employee`;
+                
+                default:
+                    return `AGREEMENT
+
+This Agreement is entered into on ${date} by and between ${firstParty} and ${secondParty}.
+
+[Contract terms will be generated based on the selected type and requirements]
+
+${notes ? `Additional Notes: ${notes}` : ''}
+
+IN WITNESS WHEREOF, the parties have executed this Agreement as of the date first written above.
+
+${firstParty}                    ${secondParty}
+_________________                    _________________`;
+            }
+        }
+
+        // Legal Assistant Chat
+        function handleSendMessage() {
+            const chatInput = document.getElementById('chat-input');
+            const message = chatInput.value.trim();
+            
+            if (!message) return;
+            
+            const userMessage = {
+                id: state.chatMessages.length + 1,
+                content: message,
+                isUser: true,
+                timestamp: new Date()
+            };
+            
+            state.chatMessages.push(userMessage);
+            chatInput.value = '';
+            renderChatMessages();
+            
+            // Simulate AI response
+            setTimeout(() => {
+                const aiResponse = generateAIResponse(message);
+                const aiMessage = {
+                    id: state.chatMessages.length + 1,
+                    content: aiResponse,
+                    isUser: false,
+                    timestamp: new Date()
+                };
+                state.chatMessages.push(aiMessage);
+                renderChatMessages();
+            }, 1000);
+        }
+
+        function generateAIResponse(input) {
+            const lowerInput = input.toLowerCase();
+            
+            if (lowerInput.includes('nda') || lowerInput.includes('non-disclosure')) {
+                return "A Non-Disclosure Agreement (NDA) should typically include: parties involved, definition of confidential information, obligations of receiving party, exclusions from confidentiality, term of agreement, and remedies for breach. Would you like me to generate an NDA template for you?";
+            }
+            
+            if (lowerInput.includes('contract') || lowerInput.includes('agreement')) {
+                return "Key elements of a valid contract include: offer, acceptance, consideration, mutual assent, capacity, and legality. Make sure all parties understand and agree to the terms. I can help you generate various types of contracts - what specific type are you looking for?";
+            }
+            
+            if (lowerInput.includes('employment')) {
+                return "Key clauses in an employment agreement typically include: job responsibilities, compensation, benefits, termination conditions, confidentiality, non-compete clauses, and intellectual property rights. Would you like help drafting an employment agreement?";
+            }
+            
+            if (lowerInput.includes('breach')) {
+                return "When handling a breach of contract, consider: 1) Review the contract terms, 2) Document the breach, 3) Calculate damages, 4) Send a formal notice, 5) Attempt to resolve amicably, 6) Consider legal action if necessary. The specific remedy will depend on the contract terms and applicable law.";
+            }
+            
+            return "I understand you're asking about legal matters. As an AI assistant, I can provide general information but recommend consulting with a qualified attorney for specific legal advice. Could you provide more details about your specific situation?";
+        }
+
+        function renderChatMessages() {
+            const chatMessagesContainer = document.getElementById('chat-messages');
+            chatMessagesContainer.innerHTML = '';
+            
+            state.chatMessages.forEach(message => {
+                const messageElement = document.createElement('div');
+                messageElement.className = `flex ${message.isUser ? 'justify-end' : 'justify-start'}`;
+                messageElement.innerHTML = `
+                    <div class="max-w-[80%] rounded-lg p-3 ${message.isUser ? 'bg-primary text-primary-foreground' : 'bg-background border'}">
+                        <p class="text-sm">${message.content}</p>
+                    </div>
+                `;
+                chatMessagesContainer.appendChild(messageElement);
+            });
+            
+            // Scroll to bottom
+            chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+        }
+
+        // ClauseCraft
+        function handleGenerateClause() {
+            const type = document.querySelector('#clause-type-trigger span').textContent.toLowerCase();
+            
+            if (!type) {
+                showToast('Please select a clause type', 'error');
+                return;
+            }
+            
+            showToast('Generating clause...', 'info');
+            
+            setTimeout(() => {
+                const clause = generateClauseText(type);
+                state.generatedClause = clause;
+                
+                document.getElementById('clause-placeholder').classList.add('hidden');
+                document.getElementById('generated-clause-container').classList.remove('hidden');
+                document.getElementById('generated-clause').textContent = clause;
+                
+                showToast('Clause generated successfully!', 'success');
+            }, 1500);
+        }
+
+        function generateClauseText(type) {
+            const jurisdiction = document.getElementById('clause-jurisdiction').value;
+            const term = document.getElementById('clause-term').value;
+            
+            switch (type) {
+                case 'confidentiality':
+                    return `CONFIDENTIALITY CLAUSE
+
+The Receiving Party agrees that it shall not use, disclose, or permit the disclosure of any Confidential Information to any person or entity, except to its employees, consultants, and advisors who need to know such information and who are bound by confidentiality obligations at least as restrictive as those contained herein.
+
+This obligation of confidentiality shall survive the termination of this Agreement and shall continue for a period of ${term || 'five (5)'} years thereafter.
+
+${jurisdiction ? `This clause shall be governed by the laws of ${jurisdiction}.` : ''}`;
+                
+                case 'indemnification':
+                    return `INDEMNIFICATION CLAUSE
+
+Each party (the "Indemnifying Party") shall indemnify, defend, and hold harmless the other party (the "Indemnified Party") from and against any and all claims, damages, losses, liabilities, costs, and expenses (including reasonable attorneys' fees) arising out of or relating to any third-party claim concerning: (a) a breach of this Agreement by the Indemnifying Party; or (b) the negligence or willful misconduct of the Indemnifying Party.
+
+${jurisdiction ? `This indemnification shall be governed by the laws of ${jurisdiction}.` : ''}`;
+                
+                case 'limitation-liability':
+                    return `LIMITATION OF LIABILITY CLAUSE
+
+In no event shall either party be liable to the other for any indirect, incidental, special, consequential, or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from the use or inability to use the services or any other matter relating to this Agreement.
+
+The total liability of either party shall not exceed the amount paid under this Agreement in the twelve (12) months preceding the claim.`;
+                
+                case 'termination':
+                    return `TERMINATION CLAUSE
+
+This Agreement may be terminated by either party upon ${term || 'thirty (30)'} days written notice to the other party. Either party may terminate this Agreement immediately if the other party materially breaches any of its obligations hereunder and fails to cure such breach within fifteen (15) days after receipt of written notice specifying the breach.
+
+Upon termination, all rights and obligations shall cease, except those that by their nature should survive termination.`;
+                
+                case 'governing-law':
+                    return `GOVERNING LAW CLAUSE
+
+This Agreement shall be governed by and construed in accordance with the laws of ${jurisdiction || '[Jurisdiction]'}, without regard to its conflict of laws principles. Any disputes arising under this Agreement shall be subject to the exclusive jurisdiction of the courts of ${jurisdiction || '[Jurisdiction]'}.`;
+                
+                case 'dispute-resolution':
+                    return `DISPUTE RESOLUTION CLAUSE
+
+Any dispute, controversy, or claim arising out of or relating to this Agreement shall first be addressed through good faith negotiations between the parties. If such negotiations fail to resolve the dispute within thirty (30) days, the dispute shall be resolved through binding arbitration administered by the American Arbitration Association in accordance with its Commercial Arbitration Rules.
+
+${jurisdiction ? `The arbitration shall be conducted in ${jurisdiction}.` : ''}`;
+                
+                default:
+                    return 'Please select a valid clause type to generate content.';
+            }
+        }
+
+        // ToS Risk Analyzer
+        function handleAnalyzeToS() {
+            const url = document.getElementById('tos-url').value;
+            const text = document.getElementById('tos-text').value;
+            
+            if (!text && !url) {
+                showToast('Please enter ToS text or URL', 'error');
+                return;
+            }
+            
+            showToast('Analyzing Terms of Service for risks...', 'info');
+            
+            setTimeout(() => {
+                state.riskAnalysis = {
+                    overallRisk: 'medium',
+                    risks: [
+                        { type: 'Arbitration Clause', level: 'high', description: 'The terms require mandatory arbitration and waive the right to class action lawsuits.' },
+                        { type: 'Data Usage', level: 'medium', description: 'Broad data collection and sharing permissions with third parties.' },
+                        { type: 'Liability Limitations', level: 'medium', description: 'Significant limitations on service provider liability.' },
+                        { type: 'Termination Rights', level: 'low', description: 'Reasonable termination rights with proper notice period.' }
+                    ],
+                    score: 65
+                };
+                
+                document.getElementById('risk-analysis-placeholder').classList.add('hidden');
+                document.getElementById('risk-analysis-results').classList.remove('hidden');
+                
+                const resultsContainer = document.getElementById('risk-analysis-results');
+                resultsContainer.innerHTML = `
+                    ${state.riskAnalysis.risks.map(risk => `
+                        <div class="alert ${
+                            risk.level === 'high' ? 'alert-error' :
+                            risk.level === 'medium' ? 'alert-warning' :
+                            'alert-success'
+                        }">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div>
+                                <div class="font-medium mb-1">
+                                    ${risk.level === 'high' ? 'High Risk' : 
+                                     risk.level === 'medium' ? 'Medium Risk' : 
+                                     'Low Risk'}: ${risk.type}
+                                </div>
+                                <div class="text-sm">${risk.description}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                    
+                    <div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span>Overall Risk Score</span>
+                            <span>${state.riskAnalysis.score}/100</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: ${state.riskAnalysis.score}%"></div>
+                        </div>
+                    </div>
+                `;
+                
+                showToast('Risk analysis completed', 'success');
+            }, 2000);
+        }
+
+        // Time & Billing
+        let timerInterval = null;
+
+        function handleStartTimer() {
+            const taskDescription = document.getElementById('task-description').value;
+            
+            if (!taskDescription) {
+                showToast('Please enter a task description', 'error');
+                return;
+            }
+            
+            state.timerRunning = true;
+            state.currentTask = taskDescription;
+            
+            document.getElementById('start-timer-btn').classList.add('hidden');
+            document.getElementById('pause-timer-btn').classList.remove('hidden');
+            
+            timerInterval = setInterval(() => {
+                state.timerSeconds++;
+                document.getElementById('timer-display').textContent = formatTime(state.timerSeconds);
+                document.getElementById('estimated-value').textContent = formatCurrency(calculateEstimatedValue());
+            }, 1000);
+            
+            showToast('Timer started', 'info');
+        }
+
+        function handlePauseTimer() {
+            state.timerRunning = false;
+            clearInterval(timerInterval);
+            
+            document.getElementById('start-timer-btn').classList.remove('hidden');
+            document.getElementById('pause-timer-btn').classList.add('hidden');
+            
+            showToast('Timer paused', 'info');
+        }
+
+        function handleStopTimer() {
+            state.timerRunning = false;
+            clearInterval(timerInterval);
+            
+            document.getElementById('start-timer-btn').classList.remove('hidden');
+            document.getElementById('pause-timer-btn').classList.add('hidden');
+            
+            if (state.timerSeconds > 0) {
+                const hours = state.timerSeconds / 3600;
+                const value = hours * state.hourlyRate;
+                
+                // Save time entry
+                const newEntry = {
+                    id: state.timeEntries.length + 1,
+                    clientId: 1, // Default client
+                    description: state.currentTask,
+                    duration: hours,
+                    rate: state.hourlyRate,
+                    date: new Date()
+                };
+                
+                state.timeEntries.push(newEntry);
+                renderTimeEntries();
+                
+                showToast(`Timer stopped. Total: ${formatTime(state.timerSeconds)}. Value: ${formatCurrency(value)}`, 'success');
+                
+                // Reset
+                state.timerSeconds = 0;
+                state.currentTask = '';
+                document.getElementById('timer-display').textContent = formatTime(0);
+                document.getElementById('estimated-value').textContent = formatCurrency(0);
+                document.getElementById('task-description').value = '';
+            } else {
+                showToast('Timer reset', 'info');
+            }
+        }
+
+        function renderTimeEntries() {
+            const timeEntriesContainer = document.getElementById('time-entries');
+            timeEntriesContainer.innerHTML = '';
+            
+            if (state.timeEntries.length === 0) {
+                timeEntriesContainer.innerHTML = `
+                    <p class="text-muted-foreground text-center py-8">
+                        No time entries yet. Start tracking time to see entries here.
+                    </p>
+                `;
+                return;
+            }
+            
+            state.timeEntries.slice(-5).forEach(entry => {
+                const client = state.clients.find(c => c.id === entry.clientId) || { name: 'Unknown Client' };
+                
+                const entryElement = document.createElement('div');
+                entryElement.className = 'p-3 bg-muted rounded-lg';
+                entryElement.innerHTML = `
+                    <div class="flex justify-between items-center mb-1">
+                        <p class="font-medium">${entry.description}</p>
+                        <p class="text-sm font-medium text-primary">
+                            ${entry.duration.toFixed(1)}h
+                        </p>
+                    </div>
+                    <p class="text-sm text-muted-foreground">${client.name}</p>
+                    <p class="text-xs text-muted-foreground">
+                        ${new Date(entry.date).toLocaleDateString()}
+                    </p>
+                `;
+                timeEntriesContainer.appendChild(entryElement);
+            });
+        }
+
+        // Compliance Checker
+        function handleCheckCompliance() {
+            const documentType = document.querySelector('#compliance-document-type-trigger span').textContent;
+            const jurisdiction = document.querySelector('#compliance-jurisdiction-trigger span').textContent;
+            const text = document.getElementById('compliance-text').value;
+            
+            if (!documentType || !jurisdiction || !text) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+            
+            showToast('Checking compliance...', 'info');
+            
+            setTimeout(() => {
+                state.complianceResults = {
+                    status: 'compliant',
+                    score: 90,
+                    issues: [],
+                    recommendations: [
+                        'Consider adding a data retention policy',
+                        'Include specific contact information for data protection inquiries',
+                        'Clarify user rights regarding data deletion'
+                    ]
+                };
+                
+                document.getElementById('compliance-placeholder').classList.add('hidden');
+                document.getElementById('compliance-results').classList.remove('hidden');
+                
+                const resultsContainer = document.getElementById('compliance-results');
+                resultsContainer.innerHTML = `
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                            <div class="font-medium text-green-900 mb-1">
+                                Compliance Check Complete
+                            </div>
+                            <div class="text-sm text-green-700">
+                                Your document appears to be compliant with the selected regulations.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-medium mb-2">Recommendations</h4>
+                        <ul class="text-sm space-y-1">
+                            ${state.complianceResults.recommendations.map(rec => `<li>• ${rec}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between text-sm mb-2">
+                            <span>Compliance Score</span>
+                            <span>${state.complianceResults.score}/100</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: ${state.complianceResults.score}%"></div>
+                        </div>
+                    </div>
+                `;
+                
+                showToast('Compliance check completed', 'success');
+            }, 2000);
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Event Listeners for Authentication
+            document.getElementById('get-started-btn').addEventListener('click', function() {
+                document.getElementById('auth-modal').classList.remove('hidden');
+            });
+            
+            document.getElementById('close-auth-modal').addEventListener('click', function() {
+                document.getElementById('auth-modal').classList.add('hidden');
+            });
+            
+            document.getElementById('sign-in-btn').addEventListener('click', function() {
+                handleAuth('signin');
+            });
+            
+            document.getElementById('sign-up-btn').addEventListener('click', function() {
+                handleAuth('signup');
+            });
+            
+            document.getElementById('sign-out-btn').addEventListener('click', handleSignOut);
+            
+            // Event Listeners for Navigation
+            document.querySelectorAll('.nav-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const tab = this.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    document.querySelectorAll('.nav-button').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // Show selected tab content
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    document.getElementById(`${tab}-tab`).classList.remove('hidden');
+                    
+                    // Close sidebar on mobile
+                    if (window.innerWidth < 1024) {
+                        document.getElementById('sidebar').classList.remove('open');
+                    }
+                });
+            });
+            
+            // Mobile menu toggle
+            document.getElementById('mobile-menu-toggle').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('open');
+            });
+            
+            // Quick actions
+            document.querySelectorAll('[data-tab]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const tab = this.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    document.querySelectorAll('.nav-button').forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    document.querySelector(`.nav-button[data-tab="${tab}"]`).classList.add('active');
+                    
+                    // Show selected tab content
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    document.getElementById(`${tab}-tab`).classList.remove('hidden');
+                });
+            });
+            
+            // Client Management
+            document.getElementById('add-client-btn').addEventListener('click', function() {
+                document.getElementById('client-modal').classList.remove('hidden');
+            });
+            
+            document.getElementById('add-client-modal-btn').addEventListener('click', function() {
+                document.getElementById('client-modal').classList.remove('hidden');
+            });
+            
+            document.getElementById('close-client-modal').addEventListener('click', function() {
+                document.getElementById('client-modal').classList.add('hidden');
+            });
+            
+            document.getElementById('cancel-client-btn').addEventListener('click', function() {
+                document.getElementById('client-modal').classList.add('hidden');
+            });
+            
+            document.getElementById('save-client-btn').addEventListener('click', handleAddClient);
+            
+            // Document Analyzer
+            document.getElementById('browse-files-btn').addEventListener('click', function() {
+                document.getElementById('file-input').click();
+            });
+            
+            document.getElementById('file-input').addEventListener('change', handleFileUpload);
+            
+            document.getElementById('remove-file-btn').addEventListener('click', function() {
+                state.uploadedFile = null;
+                document.getElementById('upload-area').classList.remove('hidden');
+                document.getElementById('uploaded-file-info').classList.add('hidden');
+                document.getElementById('analysis-results').classList.add('hidden');
+                document.getElementById('analysis-placeholder').classList.remove('hidden');
+            });
+            
+            document.getElementById('analyze-document-btn').addEventListener('click', handleAnalyzeDocument);
+            
+            // Contract Generator
+            document.querySelectorAll('#document-type-trigger, #clause-type-trigger, #auth-role-trigger, #client-type-trigger, #compliance-document-type-trigger, #compliance-jurisdiction-trigger').forEach(trigger => {
+                trigger.addEventListener('click', function() {
+                    const content = this.nextElementSibling;
+                    content.classList.toggle('show');
+                });
+            });
+            
+            document.querySelectorAll('.select-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const trigger = this.closest('.select').querySelector('.select-trigger');
+                    const value = this.getAttribute('data-value');
+                    const displayText = this.textContent;
+                    
+                    trigger.querySelector('span').textContent = displayText;
+                    this.closest('.select-content').classList.remove('show');
+                    
+                    // Show/hide form based on selection
+                    if (trigger.id === 'document-type-trigger') {
+                        document.getElementById('contract-form').classList.toggle('hidden', !value);
+                    } else if (trigger.id === 'clause-type-trigger') {
+                        document.getElementById('clause-form').classList.toggle('hidden', !value);
+                    }
+                });
+            });
+            
+            document.getElementById('generate-contract-btn').addEventListener('click', handleGenerateContract);
+            
+            // Legal Assistant
+            document.getElementById('send-message-btn').addEventListener('click', handleSendMessage);
+            
+            document.getElementById('chat-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    handleSendMessage();
+                }
+            });
+            
+            document.querySelectorAll('.quick-question').forEach(button => {
+                button.addEventListener('click', function() {
+                    document.getElementById('chat-input').value = this.textContent;
+                    handleSendMessage();
+                });
+            });
+            
+            // ClauseCraft
+            document.getElementById('generate-clause-btn').addEventListener('click', handleGenerateClause);
+            
+            // ToS Risk Analyzer
+            document.getElementById('analyze-tos-btn').addEventListener('click', handleAnalyzeToS);
+            
+            document.getElementById('fetch-tos-btn').addEventListener('click', function() {
+                const url = document.getElementById('tos-url').value;
+                if (url) {
+                    showToast('Fetching Terms of Service...', 'info');
+                    setTimeout(() => {
+                        document.getElementById('tos-text').value = "This is a simulated Terms of Service text fetched from the provided URL. In a real application, this would be the actual content from the website.";
+                        showToast('Terms of Service fetched successfully!', 'success');
+                    }, 2000);
+                } else {
+                    showToast('Please enter a website URL', 'error');
+                }
+            });
+            
+            // Time & Billing
+            document.getElementById('start-timer-btn').addEventListener('click', handleStartTimer);
+            document.getElementById('pause-timer-btn').addEventListener('click', handlePauseTimer);
+            document.getElementById('stop-timer-btn').addEventListener('click', handleStopTimer);
+            
+            document.getElementById('hourly-rate').addEventListener('input', function() {
+                state.hourlyRate = parseFloat(this.value) || 250;
+                document.getElementById('estimated-value').textContent = formatCurrency(calculateEstimatedValue());
+            });
+            
+            // Compliance Checker
+            document.getElementById('check-compliance-btn').addEventListener('click', handleCheckCompliance);
+            
+            // Close select when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.select')) {
+                    document.querySelectorAll('.select-content').forEach(content => {
+                        content.classList.remove('show');
+                    });
+                }
+            });
+            
+            // Initialize UI components
+            renderChatMessages();
+            renderTimeEntries();
+            
+            // Populate document templates
+            const templatesContainer = document.getElementById('document-templates');
+            const templates = [
+                { id: 'nda', title: 'Non-Disclosure Agreement', description: 'Standard NDA for confidential information' },
+                { id: 'employment', title: 'Employment Agreement', description: 'Standard employment contract' },
+                { id: 'service', title: 'Service Agreement', description: 'For service providers and clients' }
+            ];
+            
+            templates.forEach(template => {
+                const templateElement = document.createElement('div');
+                templateElement.className = 'p-4 border rounded-lg hover:border-primary cursor-pointer transition-colors';
+                templateElement.innerHTML = `
+                    <div class="flex items-center gap-3 mb-2">
+                        <i class="fas fa-file-plus text-primary"></i>
+                        <p class="font-medium">${template.title}</p>
+                    </div>
+                    <p class="text-sm text-muted-foreground">${template.description}</p>
+                `;
+                templateElement.addEventListener('click', function() {
+                    document.querySelector('#document-type-trigger span').textContent = template.title;
+                    document.getElementById('contract-form').classList.remove('hidden');
+                });
+                templatesContainer.appendChild(templateElement);
+            });
+            
+            // Populate legal resources
+            const resourcesContainer = document.getElementById('legal-resources');
+            const resources = [
+                { icon: 'book-open', title: 'Legal Research', description: 'Access case law and statutes', color: 'text-blue-600' },
+                { icon: 'file', title: 'Document Templates', description: 'Standard legal documents', color: 'text-green-600' },
+                { icon: 'shield-check', title: 'Compliance Guide', description: 'Regulatory requirements', color: 'text-yellow-600' }
+            ];
+            
+            resources.forEach(resource => {
+                const resourceElement = document.createElement('div');
+                resourceElement.className = 'p-3 bg-muted rounded-lg';
+                resourceElement.innerHTML = `
+                    <div class="flex items-center gap-3 mb-1">
+                        <i class="fas fa-${resource.icon} ${resource.color}"></i>
+                        <p class="font-medium">${resource.title}</p>
+                    </div>
+                    <p class="text-sm text-muted-foreground">${resource.description}</p>
+                `;
+                resourcesContainer.appendChild(resourceElement);
+            });
+            
+            // Populate risk factors
+            const factorsContainer = document.getElementById('risk-factors');
+            const factors = [
+                { color: 'bg-red-500', label: 'Arbitration clauses' },
+                { color: 'bg-yellow-500', label: 'Data usage policies' },
+                { color: 'bg-yellow-500', label: 'Liability limitations' },
+                { color: 'bg-green-500', label: 'Termination rights' }
+            ];
+            
+            factors.forEach(factor => {
+                const factorElement = document.createElement('div');
+                factorElement.className = 'flex items-center gap-3';
+                factorElement.innerHTML = `
+                    <div class="w-3 h-3 ${factor.color} rounded-full"></div>
+                    <p class="text-sm">${factor.label}</p>
+                `;
+                factorsContainer.appendChild(factorElement);
+            });
+            
+            // Populate common regulations
+            const regulationsContainer = document.getElementById('common-regulations');
+            const regulations = [
+                { regulation: 'GDPR (EU)', description: 'General Data Protection Regulation' },
+                { regulation: 'CCPA (California)', description: 'California Consumer Privacy Act' },
+                { regulation: 'PIPEDA (Canada)', description: 'Personal Information Protection Act' },
+                { regulation: 'UK GDPR', description: 'UK General Data Protection Regulation' }
+            ];
+            
+            regulations.forEach(reg => {
+                const regElement = document.createElement('div');
+                regElement.className = 'flex items-center gap-3';
+                regElement.innerHTML = `
+                    <i class="fas fa-info text-primary"></i>
+                    <div>
+                        <p class="text-sm font-medium">${reg.regulation}</p>
+                        <p class="text-xs text-muted-foreground">${reg.description}</p>
+                    </div>
+                `;
+                regulationsContainer.appendChild(regElement);
+            });
+            
+            // Populate client select for time tracking
+            const clientSelect = document.querySelector('#billing-tab .select-content');
+            state.clients.forEach(client => {
+                const option = document.createElement('div');
+                option.className = 'select-item';
+                option.setAttribute('data-value', client.id);
+                option.textContent = client.name;
+                clientSelect.appendChild(option);
+            });
+        });
+    </script>
+</body>
+</html>
